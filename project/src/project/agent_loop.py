@@ -117,7 +117,8 @@ def _call_key(call):
     return function["name"], json.dumps(arguments, sort_keys=True, ensure_ascii=False)
 
 
-def agent_loop(messages: list[dict], model: str, tool_names=None, max_steps: int = 8) -> str:
+def agent_loop(messages: list[dict], model: str, tool_names=None, max_steps: int = 8,
+               *, tool_executor=None) -> str:
     """Обрабатывает историю, дополняет её на месте и возвращает итоговый текст.
 
     Передавай свежую историю с system-инструкцией, датой письма и сообщением
@@ -133,6 +134,7 @@ def agent_loop(messages: list[dict], model: str, tool_names=None, max_steps: int
     if unknown:
         raise ValueError(f"Неизвестные инструменты: {sorted(unknown)}")
     schemas = [TOOLS[name]["schema"] for name in names]
+    execute_tool = run_tool if tool_executor is None else tool_executor
     allowed = set(names)
     seen = set()
 
@@ -172,7 +174,7 @@ def agent_loop(messages: list[dict], model: str, tool_names=None, max_steps: int
                 result = {"role": "tool", "tool_call_id": call["id"],
                           "content": f"Инструмент {name} недоступен в этом запуске."}
             else:
-                result = run_tool(call)
+                result = execute_tool(call)
             seen.add(key)
             messages.append(result)
 
