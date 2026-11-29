@@ -49,6 +49,7 @@ def save_memory():
 def load_memory():
     """Восстанавливает словарь из файла; при первом запуске файла может не быть."""
     if not MEMORY_PATH.exists():
+        MEMORY.clear()
         return
 
     with MEMORY_PATH.open("r", encoding="utf-8") as file:
