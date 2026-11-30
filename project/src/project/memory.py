@@ -1,4 +1,6 @@
 import json
+import os
+import tempfile
 from pathlib import Path
 from typing import Optional
 
@@ -40,10 +42,22 @@ def delete_all(customer_unique_id):
 
 
 def save_memory():
+    """Пишет во временный файл и заменяет старый только после успешной записи."""
     MEMORY_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    with MEMORY_PATH.open("w", encoding="utf-8") as file:
-        json.dump(MEMORY, file, ensure_ascii=False, indent=2)
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=MEMORY_PATH.parent,
+            prefix="facts-", suffix=".tmp", delete=False,
+        ) as file:
+            temporary_path = Path(file.name)
+            json.dump(MEMORY, file, ensure_ascii=False, indent=2)
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporary_path, MEMORY_PATH)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
 
 def load_memory():
@@ -63,9 +77,5 @@ def load_memory():
     MEMORY.clear()
     MEMORY.update(data)
 
+    
 
-# if __name__ == "__main__":
-#     load_memory()
-#     delete_fact("client-123", "preferred_language")
-#     save_memory()
-#     print(get_facts("client-123"))

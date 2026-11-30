@@ -3,3 +3,4 @@ olist.db
 __pycache__/
 .pytest_cache/
 .venv/
+/data/memory/

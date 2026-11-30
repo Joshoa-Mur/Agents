@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="276" viewBox="0 0 1050 276">
+<rect width="100%" height="100%" fill="#f1f6f8"/>
+<style>text{font-family:Arial,sans-serif;fill:#183247} .small{font-size:14px}</style>
+<text x="30" y="42" font-size="26" font-weight="bold">Olist: проверка базы знаний</text>
+<text x="30" y="72" class="small">openai/gpt-4o-mini · 2/15 вопросов · автоматические проверки 2/2</text>
+<text x="30" y="101" class="small">Recall@3: слова 50.0% · векторы 100.0% · отказы 0/0</text>
+<rect x="25" y="122" width="1000" height="32" rx="5" fill="#183247"/>
+<text x="40" y="144" font-size="14" style="fill:white">ID</text>
+<text x="145" y="144" font-size="14" style="fill:white">Ожидание</text>
+<text x="290" y="144" font-size="14" style="fill:white">Разделы top-3</text>
+<text x="705" y="144" font-size="14" style="fill:white">Ответ</text>
+<text x="850" y="144" font-size="14" style="fill:white">Время, с</text>
+<rect x="25" y="157" width="1000" height="31" fill="white"/>
+<text x="40" y="178" font-size="15">kb01</text>
+<text x="145" y="178" font-size="15">ответ</text>
+<text x="290" y="178" font-size="15">R6, R1, routing</text>
+<text x="705" y="178" font-size="15">PASS</text>
+<text x="850" y="178" font-size="15">12.96</text>
+<rect x="25" y="190" width="1000" height="31" fill="#e3edf0"/>
+<text x="40" y="211" font-size="15">kb02</text>
+<text x="145" y="211" font-size="15">ответ</text>
+<text x="290" y="211" font-size="15">R1, R3, routing</text>
+<text x="705" y="211" font-size="15">PASS</text>
+<text x="850" y="211" font-size="15">9.25</text>
+<text x="30" y="256" class="small">Визуализация фактического прогона; точность проверяется рубрикой и ручным просмотром.</text>
+</svg>
