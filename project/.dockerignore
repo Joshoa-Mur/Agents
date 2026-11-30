@@ -16,3 +16,8 @@ tmp
 .agents
 CLAUD.md
 CLAUDE.md
+MEMORY_INTEGRATION_PLAN.md
+TASK.md
+*.ipynb
+try_agent.py
+src/project/skills/refund.py
