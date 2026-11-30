@@ -14,3 +14,17 @@ __pycache__/
 !/reports/final/rechecked/
 !/reports/final/review.md
 /reports/final/latest/traces/
+
+# Локальные учебные материалы и результаты сборки.
+/MEMORY_INTEGRATION_PLAN.md
+/TASK.md
+/output/
+/tmp/
+*.egg-info/
+/scripts/*.ipynb
+/scripts/check_semantic.py
+/scripts/index_knowledge.py
+/try_agent.py
+/src/project/skills/refund.py
+/tests/unit/test_calc_refund.py
+/reports/knowledge/
