@@ -1,0 +1,11 @@
+{
+  "command": "make demo",
+  "status": "completed",
+  "model": "openai/gpt-4o-mini",
+  "api_calls": 4,
+  "cost_usd": 0.00090585,
+  "calculated_refund_brl": "100.00",
+  "sent_email": false,
+  "transferred_money": false,
+  "synthetic_database": true
+}

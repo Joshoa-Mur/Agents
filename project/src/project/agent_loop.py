@@ -10,6 +10,8 @@ from dotenv import load_dotenv
 
 from project.usage import Ledger, ledger
 from project.tools import TOOLS, run_tool
+from project.budget import BudgetExceeded, CURRENT_BUDGET
+from project.context import compact_messages
 
 
 
@@ -28,17 +30,26 @@ def post_with_retry(body, attempts=3):
         raise ModelAPIError("Не задан OPENROUTER_API_KEY.")
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     for attempt in range(attempts):
+        budget = CURRENT_BUDGET.get()
+        reserved = budget.reserve(body) if budget else None
         try:
             response = requests.post(
                 "https://openrouter.ai/api/v1/chat/completions",
                 json=body, headers=headers, timeout=120,
             )
         except (requests.Timeout, requests.ConnectionError):
+            if budget:
+                budget.settle(reserved)
             if attempt == attempts - 1:
                 raise ModelAPIError("Не удалось подключиться к API модели.") from None
         else:
             if response.status_code == 200:
-                return response.json()
+                data = response.json()
+                if budget:
+                    budget.settle(reserved, data.get('usage'))
+                return data
+            if budget:
+                budget.settle(reserved, rejected=True)
             if response.status_code not in (429, 500, 502, 503, 504) or attempt == attempts - 1:
                 hints = {
                     400: "Проверьте идентификатор модели и параметры запроса.",
@@ -53,8 +64,17 @@ def post_with_retry(body, attempts=3):
         time.sleep(1.5 * (attempt + 1))
 
 
-def chat(messages, model, tools=None, tag="chat", temperature=None):
-    body = {"model": model, "messages": messages, "usage": {"include": True}}
+def chat(messages, model, tools=None, tag="chat", temperature=None, cache=True):
+    from copy import deepcopy
+    prepared = deepcopy(messages)
+    # Стабильный system идёт первым; данные клиента не смешиваются с ним.
+    if cache and model.startswith('anthropic/') and prepared and prepared[0].get('role') == 'system':
+        text = prepared[0].get('content')
+        if isinstance(text, str):
+            prepared[0]['content'] = [{'type': 'text', 'text': text,
+                                      'cache_control': {'type': 'ephemeral'}}]
+    body = {"model": model, "messages": prepared, "usage": {"include": True},
+            "max_tokens": int(os.getenv('MAX_OUTPUT_TOKENS', '1200'))}
     if tools:
         body["tools"] = tools
         body["tool_choice"] = "auto"
@@ -78,7 +98,7 @@ def _call_key(call):
 
 
 def agent_loop(messages: list[dict], model: str, tool_names=None, max_steps: int = 8,
-               *, tool_executor=None) -> str:
+               *, tool_executor=None, compact: bool = True, require_draft: bool = False) -> str:
     """Обрабатывает историю, дополняет её на месте и возвращает итоговый текст.
 
     Передавай свежую историю с system-инструкцией, датой письма и сообщением
@@ -94,13 +114,27 @@ def agent_loop(messages: list[dict], model: str, tool_names=None, max_steps: int
     if unknown:
         raise ValueError(f"Неизвестные инструменты: {sorted(unknown)}")
     schemas = [TOOLS[name]["schema"] for name in names]
+    if 'knowledge_base' in names and os.getenv('KNOWLEDGE_TRANSPORT') == 'mcp':
+        try:
+            from project.mcp_client import get_agent_tool_schemas, schema_token_tax
+            remote = get_agent_tool_schemas()
+        except Exception:
+            return 'Не удалось проверить MCP-сервер и описания инструментов. Обработка не завершена.'
+        schemas = [s for s in schemas if s['function']['name'] != 'knowledge_base'] + remote
+        budget = CURRENT_BUDGET.get()
+        if budget:
+            budget.record('mcp_schema', tools=['knowledge_base'],
+                          schema_tokens=schema_token_tax(remote))
     execute_tool = run_tool if tool_executor is None else tool_executor
     allowed = set(names)
     seen = set()
 
     for step in range(1, max_steps + 1):
         try:
-            msg = chat(messages, model, tools=schemas or None, tag="agent")
+            context = compact_messages(messages) if compact else messages
+            msg = chat(context, model, tools=schemas or None, tag="agent")
+        except BudgetExceeded as error:
+            return f"{error} Требуется проверка сотрудником."
         except ModelAPIError as error:
             return f"Не удалось получить ответ модели: {error} Обработка не завершена."
         except (requests.RequestException, RuntimeError, KeyError, ValueError, TypeError):
@@ -120,6 +154,17 @@ def agent_loop(messages: list[dict], model: str, tool_names=None, max_steps: int
 
         messages.append(msg)
         if not calls:
+            if require_draft:
+                from project.skills.draft_reply import DRAFT_PREFIXES
+                drafted = any(m.get('role') == 'tool' and m.get('content', '').startswith(DRAFT_PREFIXES)
+                              for m in messages)
+                if not drafted:
+                    messages.append({'role': 'user', 'content':
+                        'Проверка результата: готового черновика draft_reply нет. '
+                        'Вызовите draft_reply с подтверждёнными фактами. '
+                        'Если фактов не хватает, подготовьте уточняющий вопрос; '
+                        'не подменяйте результат инструментов своим ответом.'})
+                    continue
             return msg.get("content") or "Модель не предоставила итоговый ответ."
 
         repeated = False
@@ -137,6 +182,10 @@ def agent_loop(messages: list[dict], model: str, tool_names=None, max_steps: int
                 result = execute_tool(call)
             seen.add(key)
             messages.append(result)
+            budget = CURRENT_BUDGET.get()
+            if budget:
+                budget.record('tool', name=name,
+                              result_bytes=len(result.get('content', '').encode('utf-8')))
 
         if repeated:
             return "Обработка остановлена: модель повторяет одинаковые вызовы инструментов."

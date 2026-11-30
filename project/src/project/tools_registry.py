@@ -48,9 +48,18 @@ def run_tool(call: dict) -> dict:
         else:
             # JSON -> проверенный объект модели, включая date и Decimal.
             args = spec["args"].model_validate_json(function["arguments"])
-            result = spec["fn"](args)
-    except ValidationError:
-        result = f"Не удалось вызвать инструмент {name}: неверный JSON или аргументы."
+            import os
+            if name == 'knowledge_base' and os.getenv('KNOWLEDGE_TRANSPORT') == 'mcp':
+                from project.mcp_client import call_knowledge_base
+                result = call_knowledge_base(args.model_dump(mode='json'))
+            else:
+                result = spec["fn"](args)
+    except ValidationError as error:
+        # Не возвращаем input: там могут быть секреты. Имена полей помогают исправить вызов.
+        fields = ', '.join('.'.join(map(str, item['loc'])) or 'JSON'
+                           for item in error.errors(include_input=False))
+        result = (f"Не удалось вызвать инструмент {name}: неверный JSON или аргументы. "
+                  f"Проверьте поля: {fields}.")
     except (KeyError, TypeError, ValueError):
         result = f"Не удалось вызвать инструмент {name}: неверный формат вызова."
     except Exception as error:

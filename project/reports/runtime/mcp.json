@@ -1,0 +1,11 @@
+{
+  "transport": "streamable-http",
+  "allowlist": [
+    "knowledge_base"
+  ],
+  "schema_tokens": 262,
+  "tokenizer": "o200k_base",
+  "excludes": "provider framing overhead",
+  "contract_sha256": "ba089d43914cd781c24eaa9f5aa95d3c4aa7f074c23aea29a3cf518fcc58ba59",
+  "verified_at": "2026-11-30T18:33:06.882206+00:00"
+}

@@ -11,6 +11,8 @@ dependencies = [
     "openai>=1.0.0",
     "requests>=1.0.0",
     "pymilvus>=2.6,<2.7",
+    "mcp>=1.26,<2",
+    "tiktoken>=0.12,<1",
 ]
 
 [dependency-groups]

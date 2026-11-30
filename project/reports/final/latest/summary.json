@@ -1,0 +1,50 @@
+[
+  {
+    "config": "strong_no_tools",
+    "tasks": 33,
+    "correct": 32,
+    "success_rate": 0.9696969696969697,
+    "model_calls": 33,
+    "tool_calls": 0,
+    "input_tokens": 72391,
+    "output_tokens": 10970,
+    "cached_input_share": 0.793648381704908,
+    "usd_cents_per_task": 0.6866663636363637,
+    "usd_cents_per_correct": 0.7081246875,
+    "mean_latency_seconds": 8.457819358604452,
+    "calls_per_task": 1.0,
+    "tokens_per_task": 2526.090909090909
+  },
+  {
+    "config": "mini_fulltools",
+    "tasks": 33,
+    "correct": 20,
+    "success_rate": 0.6060606060606061,
+    "model_calls": 135,
+    "tool_calls": 81,
+    "input_tokens": 438566,
+    "output_tokens": 7721,
+    "cached_input_share": 0.9056424802652281,
+    "usd_cents_per_task": 0.12304478787878788,
+    "usd_cents_per_correct": 0.20302389999999998,
+    "mean_latency_seconds": 14.13400814522086,
+    "calls_per_task": 4.090909090909091,
+    "tokens_per_task": 13523.848484848484
+  },
+  {
+    "config": "mini_static_rules",
+    "tasks": 33,
+    "correct": 16,
+    "success_rate": 0.48484848484848486,
+    "model_calls": 111,
+    "tool_calls": 67,
+    "input_tokens": 433738,
+    "output_tokens": 7485,
+    "cached_input_share": 0.8956559028722408,
+    "usd_cents_per_task": 0.12247181818181818,
+    "usd_cents_per_correct": 0.252598125,
+    "mean_latency_seconds": 15.504142714537341,
+    "calls_per_task": 3.3636363636363638,
+    "tokens_per_task": 13370.39393939394
+  }
+]

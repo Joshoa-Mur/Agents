@@ -1,0 +1,62 @@
+[
+  {
+    "config": "strong_no_tools",
+    "task": "kb06",
+    "before": false,
+    "after": true
+  },
+  {
+    "config": "strong_no_tools",
+    "task": "partial-1",
+    "before": true,
+    "after": false
+  },
+  {
+    "config": "strong_no_tools",
+    "task": "damaged",
+    "before": true,
+    "after": false
+  },
+  {
+    "config": "strong_no_tools",
+    "task": "wrong",
+    "before": true,
+    "after": false
+  },
+  {
+    "config": "mini_fulltools",
+    "task": "kb09",
+    "before": true,
+    "after": false
+  },
+  {
+    "config": "mini_fulltools",
+    "task": "approval-all",
+    "before": false,
+    "after": true
+  },
+  {
+    "config": "mini_static_rules",
+    "task": "return-day8",
+    "before": false,
+    "after": true
+  },
+  {
+    "config": "mini_static_rules",
+    "task": "late-after-window",
+    "before": false,
+    "after": true
+  },
+  {
+    "config": "mini_static_rules",
+    "task": "damaged",
+    "before": true,
+    "after": false
+  },
+  {
+    "config": "mini_static_rules",
+    "task": "wrong",
+    "before": true,
+    "after": false
+  }
+]
