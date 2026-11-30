@@ -14,6 +14,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 from project.usage import ledger
+from project.budget import CURRENT_BUDGET
 
 ROOT = Path(__file__).resolve().parents[2]
 EMBED_MODEL = "openai/text-embedding-3-small"
@@ -32,7 +33,7 @@ def create_embedding_client() -> OpenAI:
         api_key=key,
         base_url="https://openrouter.ai/api/v1",
         timeout=60.0,
-        max_retries=2,
+        max_retries=0,
     )
 
 
@@ -77,11 +78,20 @@ def embed_text(texts: list[str]) -> list[list[float]]:
     if EMBED_DIMENSIONS is not None:
         parameters["dimensions"] = EMBED_DIMENSIONS
     started = time.perf_counter()
-    with create_embedding_client() as client:
-        response = client.embeddings.create(**parameters)
+    budget = CURRENT_BUDGET.get()
+    reserved = budget.reserve(parameters) if budget else None
+    try:
+        with create_embedding_client() as client:
+            response = client.embeddings.create(**parameters)
+    except Exception:
+        if budget:
+            budget.settle(reserved)
+        raise
     usage = getattr(response, "usage", None)
     if hasattr(usage, "model_dump"):
         usage = usage.model_dump()
+    if budget:
+        budget.settle(reserved, usage if isinstance(usage, dict) else {})
     ledger.add("embedding", EMBED_MODEL, usage if isinstance(usage, dict) else {},
                time.perf_counter() - started)
     items = sorted(response.data, key=lambda item: item.index)

@@ -11,7 +11,7 @@ def get_project_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
-DB_PATH = get_project_root() / "olist.db"
+from project.settings import DB_PATH
 
 class EscalateArgs(BaseModel):
 

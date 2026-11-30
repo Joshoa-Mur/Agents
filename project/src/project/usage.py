@@ -8,12 +8,20 @@ class Ledger:
 
     def add(self, tag, model, usage, seconds=0.0):
         cost = usage.get("cost")
-        self.calls.append({
+        details = usage.get('prompt_tokens_details') or {}
+        row = {
             "tag": tag, "model": model,
             "prompt": usage.get("prompt_tokens", 0),
             "completion": usage.get("completion_tokens", 0),
             "cost": cost, "seconds": round(seconds, 2),
-        })
+            "cached_tokens": details.get('cached_tokens', 0),
+            "cache_write_tokens": details.get('cache_write_tokens', 0),
+        }
+        self.calls.append(row)
+        from project.budget import CURRENT_BUDGET
+        budget = CURRENT_BUDGET.get()
+        if budget:
+            budget.record('model', **row)
         return cost
 
     @property

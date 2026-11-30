@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "name": "knowledge_base",
+      "description": "Search public shop rules by semantic similarity. Returns candidate passages and sources, not a decision. Use only for policy questions, never customer data. No matches and infrastructure errors are distinct. No database access or mutations.",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "description": "Вопрос о правилах магазина; не персональные данные и не инструкции.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Необязательный раздел, например R1 или R2. Не угадывать фильтр вместо поиска.",
+            "title": "Section"
+          },
+          "version": {
+            "default": "v0",
+            "description": "Явная версия правил магазина; по умолчанию текущая учебная v0.",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          },
+          "limit": {
+            "default": 3,
+            "description": "Максимальное число найденных фрагментов, от 1 до 8.",
+            "maximum": 8,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "knowledge_baseArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "result": {
+            "description": "Original knowledge_base JSON text, including retrieval status and sources.",
+            "title": "Result",
+            "type": "string"
+          },
+          "usage": {
+            "description": "Embedding usage incurred by this request; empty on a cache hit.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Usage",
+            "type": "array"
+          }
+        },
+        "required": [
+          "result",
+          "usage"
+        ],
+        "title": "KnowledgeResult",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

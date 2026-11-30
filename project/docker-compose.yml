@@ -1,39 +1,68 @@
-name: milvus
-
+name: olist-support
 services:
   milvus:
     image: milvusdb/milvus:v2.6.24
-    container_name: milvus
-    command: ["milvus", "run", "standalone"]
-    security_opt:
-      - seccomp:unconfined
+    command: [milvus, run, standalone]
+    security_opt: [seccomp:unconfined]
     environment:
       DEPLOY_MODE: STANDALONE
-      ETCD_USE_EMBED: "true"
+      ETCD_USE_EMBED: 'true'
       ETCD_DATA_DIR: /var/lib/milvus/etcd
       COMMON_STORAGETYPE: local
-    volumes:
-      - milvus:/var/lib/milvus
-    ports:
-      - "19530:19530"
-      - "9091:9091"
+    volumes: [milvus:/var/lib/milvus]
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
-      interval: 15s
+      test: [CMD, curl, -f, http://localhost:9091/healthz]
+      interval: 10s
       start_period: 60s
       timeout: 10s
-      retries: 5
-
-  attu:
-    image: zilliz/attu:v2.6.5
-    container_name: attu
-    profiles: ["ui"]
+      retries: 12
+  mcp:
+    build: .
+    image: olist-support:hw4
+    entrypoint: [python, -m, project.mcp_server]
+    env_file: .env
     environment:
-      MILVUS_URL: milvus:19530
-    ports:
-      - "8000:3000"
+      MILVUS_URI: http://milvus:19530
+    ports: ['127.0.0.1:${MCP_HOST_PORT:-8001}:8001']
+    volumes:
+      - ./rules:/app/rules:ro
+      - knowledgecache:/app/data/knowledge
+    read_only: true
+    tmpfs: [/tmp]
     depends_on:
-      - milvus
-
+      milvus: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import socket; socket.create_connection(('localhost',8001),2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  app:
+    build: .
+    image: olist-support:hw4
+    env_file: .env
+    environment:
+      MILVUS_URI: http://milvus:19530
+      MCP_URL: http://mcp:8001/mcp
+      MCP_PINS_PATH: /app/mcp_pins.json
+      KNOWLEDGE_TRANSPORT: ${KNOWLEDGE_TRANSPORT:-mcp}
+      OLIST_DB_PATH: ${OLIST_DB_PATH:-/app/data/demo/olist.db}
+      RUNTIME_PATH: /app/data/runtime
+    volumes:
+      - ./data:/app/data:ro
+      - ./rules:/app/rules:ro
+      - ./mcp_pins.json:/app/mcp_pins.json:ro
+      - knowledgecache:/app/data/knowledge
+      - memory:/app/data/memory
+      - runtime:/app/data/runtime
+      - demo:/app/data/demo
+    read_only: true
+    tmpfs: [/tmp]
+    depends_on:
+      milvus: {condition: service_healthy}
+      mcp: {condition: service_healthy}
 volumes:
   milvus:
+  knowledgecache:
+  memory:
+  runtime:
+  demo:

@@ -1,0 +1,8 @@
+{
+  "status": "retrieved",
+  "sections": [
+    "R1"
+  ],
+  "cost_usd": 2.8e-07,
+  "transport": "MCP HTTP between Docker containers"
+}

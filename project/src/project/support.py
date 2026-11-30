@@ -25,8 +25,10 @@ from project.preferences import Preferences, extract_preferences
 from project.prompts import SUPPORT_SYSTEM_PROMPT
 from project.skills.draft_reply import DRAFT_PREFIXES
 from project.tools import run_tool
+from project.result_checks import ResultChecks
+from project.privacy import redact_sensitive
 
-DB_PATH = Path(__file__).resolve().parents[2] / "olist.db"
+from project.settings import DB_PATH
 logger = logging.getLogger(__name__)
 ALLOWED_PREFERENCES = {
     "preferred_language": {"ru", "en"},
@@ -66,6 +68,7 @@ def _scoped_executor(sender_email, allowed_emails, allowed_orders, preferences=N
     preferences = preferences or {}
     available_sources = set()
     knowledge_checked = False
+    checks = ResultChecks()
     def execute(call):
         nonlocal knowledge_checked
         def denied():
@@ -110,7 +113,11 @@ def _scoped_executor(sender_email, allowed_emails, allowed_orders, preferences=N
         call = {**call, "function": {
             **function, "arguments": json.dumps(args, ensure_ascii=False),
         }}
+        problem = checks.before(function['name'], args)
+        if problem:
+            return {'role': 'tool', 'tool_call_id': call['id'], 'content': problem}
         result = run_tool(call)
+        checks.after(function['name'], args, result['content'])
         if function["name"] == "knowledge_base":
             try:
                 payload = json.loads(result["content"])
@@ -192,6 +199,7 @@ def handle_email(sender_email: str, text: str, request_date: date, model: str) -
     """
     if not sender_email.strip() or not text.strip():
         return "Укажите email отправителя и текст обращения."
+    text = redact_sensitive(text)
     try:
         customer_id = resolve_customer_id(sender_email)
         if customer_id is None:
@@ -230,7 +238,7 @@ def handle_email(sender_email: str, text: str, request_date: date, model: str) -
         {"role": "user", "content": f"Дата обращения: {request_date.isoformat()}\n{text}"},
     ]
     answer = agent_loop(
-        messages, model=model, max_steps=8,
+        messages, model=model, max_steps=8, require_draft=True,
         tool_executor=_scoped_executor(sender_email, allowed_emails, allowed_orders, facts, request_date),
     )
     draft, order_id = _prepared_draft(messages)
@@ -240,6 +248,8 @@ def handle_email(sender_email: str, text: str, request_date: date, model: str) -
         answer = draft
         outcome = "Подготовлен черновик ответа. Отправка и перечисление денег не выполнялись."
     else:
+        answer = ('Обработка не завершена: проверенный черновик не подготовлен. '
+                  'Нужна проверка сотрудником; письмо не отправлялось.')
         order_id = None
         outcome = "Подготовка ответа не подтверждена; требуется проверка сотрудником."
     try:
@@ -259,10 +269,17 @@ def handle_email(sender_email: str, text: str, request_date: date, model: str) -
 
 
 if __name__ == "__main__":
+    import os
+    from dotenv import load_dotenv
+    from project.budget import task_budget
+    load_dotenv(Path(__file__).resolve().parents[2] / '.env')
     parser = argparse.ArgumentParser(description="Обработка письма через API модели (платный запуск).")
     parser.add_argument("--email", required=True)
     parser.add_argument("--text", required=True)
     parser.add_argument("--date", required=True, type=date.fromisoformat)
     parser.add_argument("--model", default="openai/gpt-4o-mini")
     args = parser.parse_args()
-    print(handle_email(args.email, args.text, args.date, args.model))
+    with task_budget('email', task_limit=float(os.getenv('TASK_BUDGET_USD', '.15')),
+                     day_limit=float(os.getenv('DAY_BUDGET_USD', '3')),
+                     log_dir=os.getenv('RUNTIME_PATH')):
+        print(handle_email(args.email, args.text, args.date, args.model))

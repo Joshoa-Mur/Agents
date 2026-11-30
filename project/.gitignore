@@ -4,3 +4,13 @@ __pycache__/
 .pytest_cache/
 .venv/
 /data/memory/
+/data/runtime/
+/data/demo/
+/data/raw/
+
+# В Git только итоговые результаты; промежуточные прогоны остаются локально.
+/reports/final/*
+!/reports/final/latest/
+!/reports/final/rechecked/
+!/reports/final/review.md
+/reports/final/latest/traces/
