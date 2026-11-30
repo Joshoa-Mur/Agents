@@ -59,3 +59,57 @@ def test_specific_clarification_question():
 ])
 def test_missing_or_contradictory_facts_do_not_produce_email(changes):
     assert reply(**changes).startswith('Нельзя подготовить черновик:')
+
+
+@pytest.mark.parametrize('language', ['ru','en'])
+@pytest.mark.parametrize('status,amount', [('calculated','100'), ('needs_approval','450'),
+                                           ('needs_escalation','15'), ('not_calculated',None)])
+def test_brief_format_keeps_business_result(language, status, amount):
+    from project.skills.draft_reply import DraftReplyArgs, draft_reply
+    args = dict(reply_type='refund', request_date='2018-01-13', order_id='order-1',
+                language=language, refund_status=status, refund_amount=amount,
+                explanation='Возврат стоимости товара.' if language=='ru' else 'Refund of the item price.')
+    brief = draft_reply(DraftReplyArgs(**args, reply_style='brief'))
+    detailed = draft_reply(DraftReplyArgs(**args, reply_style='detailed'))
+    assert len(brief) < len(detailed)
+    assert args['explanation'] in brief
+    if amount:
+        assert f'{int(amount)}.00 BRL' in brief
+    if status == 'needs_approval':
+        assert ('пока не одобрен' if language=='ru' else 'not been approved') in brief
+    elif status == 'needs_escalation':
+        assert ('может быть неполной' if language=='ru' else 'may be incomplete') in brief
+    elif status == 'not_calculated':
+        assert ('не рассчитана' if language=='ru' else 'No refund amount') in brief
+    else:
+        assert ('предварительный' if language=='ru' else 'preliminary') in brief
+
+
+def test_english_status_is_rendered_without_russian_text():
+    result = reply(reply_type='order_status', language='en', reply_style='brief',
+                   order_status='delivered', delivered_date='2018-01-10',
+                   estimated_delivery_date='2018-01-05')
+    assert result.startswith('Subject:')
+    assert '2018-01-10' in result and '5 calendar day(s) late' in result
+    assert 'Здравствуйте' not in result and 'доставлен' not in result
+
+
+def test_english_template_requests_translation_of_russian_explanation():
+    result = reply(reply_type='escalation', language='en', explanation='Повреждение товара.')
+    assert result.startswith('Cannot prepare draft:')
+
+
+def test_policy_answer_requires_source():
+    assert reply(reply_type='knowledge',explanation='7 дней.').startswith('Нельзя подготовить')
+
+
+def test_policy_answer_contains_source():
+    result=reply(reply_type='knowledge',explanation='Возврат возможен в течение 7 дней.',
+                 sources=[{'document':'rules/refund.md','section':'R1','version':'v0'}])
+    assert '7 дней' in result and 'Источник: rules/refund.md, R1, v0' in result
+
+
+def test_unknown_policy_refusal_does_not_echo_invented_explanation():
+    result=reply(reply_type='knowledge_refusal',explanation='Деньги поступят за 3 дня.')
+    assert 'нет подтверждения' in result
+    assert '3 дня' not in result

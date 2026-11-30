@@ -1,0 +1,40 @@
+{
+  "created_at": "2026-11-30T17:46:35.323692+00:00",
+  "model": "openai/gpt-4o-mini",
+  "dataset_size": 15,
+  "evaluated": 15,
+  "full_run": true,
+  "passed": 14,
+  "completed": 15,
+  "positive_passed": 10,
+  "positive_total": 10,
+  "negative_passed": 4,
+  "negative_total": 5,
+  "lexical_recall_at_1": 0.55,
+  "lexical_recall_at_3": 0.8,
+  "semantic_recall_at_1": 0.75,
+  "semantic_recall_at_3": 1.0,
+  "mean_seconds": 15.890533333333334,
+  "usage": {
+    "calls": 62,
+    "chat_calls": 45,
+    "embedding_calls": 17,
+    "input_tokens": 87760,
+    "output_tokens": 2807,
+    "known_cost_usd": 0.00960492,
+    "unknown_cost_calls": 0,
+    "cost_usd": 0.00960492
+  },
+  "index_usage": {
+    "calls": 0,
+    "chat_calls": 0,
+    "embedding_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "known_cost_usd": 0,
+    "unknown_cost_calls": 0,
+    "cost_usd": 0
+  },
+  "grading": "Rule checks: required facts, received citations, completed draft; human review still required.",
+  "scope": "Policy questions; tools knowledge_base + draft_reply; no personal memory/order workflow."
+}

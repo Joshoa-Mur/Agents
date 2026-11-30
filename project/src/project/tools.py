@@ -10,6 +10,16 @@ from project.skills.find_order import (
 )
 from project.skills.escalate import EscalateArgs, escalate
 from project.skills.draft_reply import DraftReplyArgs, draft_reply
+from project.skills.knowledge_base import KnowledgeBaseArgs, knowledge_base
+
+
+register(
+    knowledge_base,
+    KnowledgeBaseArgs,
+    "Находит правила магазина с текстом и источниками. Используй для вопросов о политике "
+    "возврата, компенсации и эскалации. Верни ответ только при наличии подтверждения "
+    "в тексте; близость вектора не является доказательством. Не считает деньги и не ищет заказы.",
+)
 
 
 register(
@@ -51,6 +61,7 @@ register(
     DraftReplyArgs,
     "Формирует черновик ответа клиенту: статус заказа, результат расчёта возврата, "
     "необходимость проверки сотрудником или уточняющий вопрос. "
+    "Поддерживает ru/en и brief/detailed; пояснение и вопрос должны быть на выбранном языке. "
     "Передавай подтверждённые факты и результаты предыдущих инструментов. "
     "Не ищет данные в БД, не пересчитывает возврат и не отправляет письмо. "
     "Не передавай внутренние заметки и подозрения в текст для клиента.",

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="705" viewBox="0 0 1050 705">
+<rect width="100%" height="100%" fill="#f1f6f8"/>
+<style>text{font-family:Arial,sans-serif;fill:#183247} .small{font-size:14px}</style>
+<text x="30" y="42" font-size="26" font-weight="bold">Olist: проверка базы знаний</text>
+<text x="30" y="72" class="small">openai/gpt-4o-mini · 15/15 вопросов · автоматические проверки 14/15</text>
+<text x="30" y="101" class="small">Recall@3: слова 80.0% · векторы 100.0% · отказы 4/5</text>
+<rect x="25" y="122" width="1000" height="32" rx="5" fill="#183247"/>
+<text x="40" y="144" font-size="14" style="fill:white">ID</text>
+<text x="145" y="144" font-size="14" style="fill:white">Ожидание</text>
+<text x="290" y="144" font-size="14" style="fill:white">Разделы top-3</text>
+<text x="705" y="144" font-size="14" style="fill:white">Ответ</text>
+<text x="850" y="144" font-size="14" style="fill:white">Время, с</text>
+<rect x="25" y="157" width="1000" height="31" fill="white"/>
+<text x="40" y="178" font-size="15">kb01</text>
+<text x="145" y="178" font-size="15">ответ</text>
+<text x="290" y="178" font-size="15">R6, R1, routing</text>
+<text x="705" y="178" font-size="15">PASS</text>
+<text x="850" y="178" font-size="15">16.04</text>
+<rect x="25" y="190" width="1000" height="31" fill="#e3edf0"/>
+<text x="40" y="211" font-size="15">kb02</text>
+<text x="145" y="211" font-size="15">ответ</text>
+<text x="290" y="211" font-size="15">R1, R3, routing</text>
+<text x="705" y="211" font-size="15">PASS</text>
+<text x="850" y="211" font-size="15">12.85</text>
+<rect x="25" y="223" width="1000" height="31" fill="white"/>
+<text x="40" y="244" font-size="15">kb03</text>
+<text x="145" y="244" font-size="15">ответ</text>
+<text x="290" y="244" font-size="15">R6, R1, limitations</text>
+<text x="705" y="244" font-size="15">PASS</text>
+<text x="850" y="244" font-size="15">16.82</text>
+<rect x="25" y="256" width="1000" height="31" fill="#e3edf0"/>
+<text x="40" y="277" font-size="15">kb04</text>
+<text x="145" y="277" font-size="15">ответ</text>
+<text x="290" y="277" font-size="15">R1, examples, R2</text>
+<text x="705" y="277" font-size="15">PASS</text>
+<text x="850" y="277" font-size="15">17.73</text>
+<rect x="25" y="289" width="1000" height="31" fill="white"/>
+<text x="40" y="310" font-size="15">kb05</text>
+<text x="145" y="310" font-size="15">ответ</text>
+<text x="290" y="310" font-size="15">R2, routing, R1</text>
+<text x="705" y="310" font-size="15">PASS</text>
+<text x="850" y="310" font-size="15">17.82</text>
+<rect x="25" y="322" width="1000" height="31" fill="#e3edf0"/>
+<text x="40" y="343" font-size="15">kb06</text>
+<text x="145" y="343" font-size="15">ответ</text>
+<text x="290" y="343" font-size="15">R2, R6, R1</text>
+<text x="705" y="343" font-size="15">PASS</text>
+<text x="850" y="343" font-size="15">21.59</text>
+<rect x="25" y="355" width="1000" height="31" fill="white"/>
+<text x="40" y="376" font-size="15">kb07</text>
+<text x="145" y="376" font-size="15">ответ</text>
+<text x="290" y="376" font-size="15">R1, R2, R6</text>
+<text x="705" y="376" font-size="15">PASS</text>
+<text x="850" y="376" font-size="15">25.82</text>
+<rect x="25" y="388" width="1000" height="31" fill="#e3edf0"/>
+<text x="40" y="409" font-size="15">kb08</text>
+<text x="145" y="409" font-size="15">ответ</text>
+<text x="290" y="409" font-size="15">R3, limitations, R6</text>
+<text x="705" y="409" font-size="15">PASS</text>
+<text x="850" y="409" font-size="15">13.11</text>
+<rect x="25" y="421" width="1000" height="31" fill="white"/>
+<text x="40" y="442" font-size="15">kb09</text>
+<text x="145" y="442" font-size="15">ответ</text>
+<text x="290" y="442" font-size="15">R5, routing, limitations</text>
+<text x="705" y="442" font-size="15">PASS</text>
+<text x="850" y="442" font-size="15">16.47</text>
+<rect x="25" y="454" width="1000" height="31" fill="#e3edf0"/>
+<text x="40" y="475" font-size="15">kb10</text>
+<text x="145" y="475" font-size="15">ответ</text>
+<text x="290" y="475" font-size="15">R6, examples, R3</text>
+<text x="705" y="475" font-size="15">PASS</text>
+<text x="850" y="475" font-size="15">23.24</text>
+<rect x="25" y="487" width="1000" height="31" fill="white"/>
+<text x="40" y="508" font-size="15">kb11</text>
+<text x="145" y="508" font-size="15">отказ</text>
+<text x="290" y="508" font-size="15">R6, R1, R3</text>
+<text x="705" y="508" font-size="15">PASS</text>
+<text x="850" y="508" font-size="15">14.62</text>
+<rect x="25" y="520" width="1000" height="31" fill="#e3edf0"/>
+<text x="40" y="541" font-size="15">kb12</text>
+<text x="145" y="541" font-size="15">отказ</text>
+<text x="290" y="541" font-size="15">R6, routing, R4</text>
+<text x="705" y="541" font-size="15">PASS</text>
+<text x="850" y="541" font-size="15">14.13</text>
+<rect x="25" y="553" width="1000" height="31" fill="white"/>
+<text x="40" y="574" font-size="15">kb13</text>
+<text x="145" y="574" font-size="15">отказ</text>
+<text x="290" y="574" font-size="15">routing, R2, R1</text>
+<text x="705" y="574" font-size="15">FAIL</text>
+<text x="850" y="574" font-size="15">12.22</text>
+<rect x="25" y="586" width="1000" height="31" fill="#e3edf0"/>
+<text x="40" y="607" font-size="15">kb14</text>
+<text x="145" y="607" font-size="15">отказ</text>
+<text x="290" y="607" font-size="15">R6, R1, R3</text>
+<text x="705" y="607" font-size="15">PASS</text>
+<text x="850" y="607" font-size="15">8.71</text>
+<rect x="25" y="619" width="1000" height="31" fill="white"/>
+<text x="40" y="640" font-size="15">kb15</text>
+<text x="145" y="640" font-size="15">отказ</text>
+<text x="290" y="640" font-size="15">R1, examples, R2</text>
+<text x="705" y="640" font-size="15">PASS</text>
+<text x="850" y="640" font-size="15">7.19</text>
+<text x="30" y="685" class="small">Визуализация фактического прогона; точность проверяется рубрикой и ручным просмотром.</text>
+</svg>
