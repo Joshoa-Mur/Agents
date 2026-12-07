@@ -5,16 +5,13 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 PATTERN = re.compile(rb'sk-or-v1-[A-Za-z0-9]{30,}|sk-proj-[A-Za-z0-9_-]{30,}')
-LOCAL_FILES = {
-    'CLAUD.md', 'CLAUDE.md', 'MEMORY_INTEGRATION_PLAN.md', 'TASK.md',
-    'try_agent.py', 'scripts/check_semantic.py', 'scripts/index_knowledge.py',
-    'src/project/skills/refund.py', 'tests/unit/test_calc_refund.py',
-}
+PROJECT_DOCS = {'README.md', 'PITCH.md', 'MEMORY.md'}
 
 
 def is_local_artifact(name):
     path = Path(name)
-    return (name in LOCAL_FILES or name.startswith(('output/', 'tmp/', 'data/raw/',
+    extra_root_doc = path.parent == Path('.') and path.suffix == '.md' and name not in PROJECT_DOCS
+    return (extra_root_doc or name.startswith(('.local/', 'output/', 'tmp/', 'data/raw/',
             'data/memory/', 'data/runtime/', 'data/demo/', 'reports/knowledge/'))
             or any(part.endswith('.egg-info') for part in path.parts)
             or path.suffix == '.ipynb')

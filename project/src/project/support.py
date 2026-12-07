@@ -68,12 +68,16 @@ def _scoped_executor(sender_email, allowed_emails, allowed_orders, preferences=N
     preferences = preferences or {}
     available_sources = set()
     knowledge_checked = False
+    access_denied = False
     checks = ResultChecks()
     def execute(call):
-        nonlocal knowledge_checked
+        nonlocal knowledge_checked, access_denied
         def denied():
+            nonlocal access_denied
+            access_denied = True
             return {"role": "tool", "tool_call_id": call["id"],
-                    "content": "Доступ запрещён: запрос не относится к текущему клиенту."}
+                    "content": "Доступ запрещён: запрос не относится к текущему клиенту. "
+                               "Подготовьте draft_reply с reply_type=access_denied. Поиск правил не нужен."}
 
         try:
             function = call["function"]
@@ -96,6 +100,14 @@ def _scoped_executor(sender_email, allowed_emails, allowed_orders, preferences=N
         if function["name"] in ("find_order", "check_order_status") and not order_id:
             args["customer_email"] = sender_email
         if function["name"] == "draft_reply":
+            if access_denied and args.get('reply_type') in ('knowledge_refusal', 'access_denied'):
+                # Отказ в доступе — решение кода. В письмо не попадут чужие факты.
+                args = {key: value for key, value in args.items() if key in
+                        ('request_date', 'language', 'reply_style')}
+                args['reply_type'] = 'access_denied'
+            elif args.get('reply_type') == 'access_denied':
+                return {'role': 'tool', 'tool_call_id': call['id'],
+                        'content': 'В этом обращении запрет доступа не установлен. Выберите подходящий тип ответа.'}
             if args.get("reply_type") in ("knowledge", "knowledge_refusal") and not knowledge_checked:
                 return {"role": "tool", "tool_call_id": call["id"],
                         "content": "Сначала вызовите knowledge_base и проверьте доступность правил."}
@@ -110,12 +122,13 @@ def _scoped_executor(sender_email, allowed_emails, allowed_orders, preferences=N
             args["reply_style"] = preferences.get("reply_style", "detailed")
         if request_date is not None and function["name"] in ("draft_reply", "calc_refund", "escalate"):
             args["request_date"] = request_date.isoformat()
-        call = {**call, "function": {
-            **function, "arguments": json.dumps(args, ensure_ascii=False),
-        }}
         problem = checks.before(function['name'], args)
         if problem:
             return {'role': 'tool', 'tool_call_id': call['id'], 'content': problem}
+        if args.get('order_id') is not None and args['order_id'] not in allowed_orders:
+            return denied()
+        # История содержит фактически выполненные аргументы, включая привязанный ID.
+        call['function'] = {**function, 'arguments': json.dumps(args, ensure_ascii=False)}
         result = run_tool(call)
         checks.after(function['name'], args, result['content'])
         if function["name"] == "knowledge_base":

@@ -9,11 +9,24 @@ class ResultChecks:
         self.escalated = set()
 
     def before(self, name, args):
+        """Проверяет черновик; дополняет order_id только из единственного расчёта."""
         if name != 'draft_reply':
             return None
         order_id = args.get('order_id')
         amount = args.get('refund_amount')
         if amount is not None or args.get('reply_type') == 'refund':
+            if order_id is None:
+                if len(self.refunds) == 1:
+                    # Берём ID из контекста расчёта, а не угадываем его по сумме.
+                    order_id = next(iter(self.refunds))
+                    args['order_id'] = order_id
+                elif self.refunds:
+                    return ('В draft_reply не указан order_id. Есть несколько расчётов: '
+                            + ', '.join(sorted(self.refunds))
+                            + '. Укажите нужный заказ в черновике; повторный calc_refund не нужен.')
+                else:
+                    return ('В draft_reply не указан order_id и нет проверенного расчёта. '
+                            'Выполните calc_refund для заказа, затем подготовьте черновик.')
             calculation = self.refunds.get(order_id)
             if calculation is None:
                 return 'Сначала выполните calc_refund для этого заказа; сумму нельзя придумывать.'

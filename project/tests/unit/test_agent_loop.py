@@ -63,7 +63,8 @@ def test_restricted_tool_not_executed(monkeypatch, history):
 def test_repeat_detected_despite_different_json_spacing(monkeypatch, history):
     responses(monkeypatch,
         {'role':'assistant','tool_calls':[tool_call(arguments='{"x":1,"y":2}')]},
-        {'role':'assistant','tool_calls':[tool_call('call_2', arguments='{"y": 2, "x": 1}')]})
+        {'role':'assistant','tool_calls':[tool_call('call_2', arguments='{"y": 2, "x": 1}')]},
+        {'role':'assistant','tool_calls':[tool_call('call_3', arguments='{"x": 1, "y": 2}')]})
     executed = []
     def fake_tool(call):
         executed.append(call)
@@ -71,7 +72,43 @@ def test_repeat_detected_despite_different_json_spacing(monkeypatch, history):
     monkeypatch.setattr(agent, 'run_tool', fake_tool)
     assert 'повторяет' in agent.agent_loop(history, 'fake')
     assert len(executed) == 1
-    assert history[-1]['tool_call_id'] == 'call_2'
+    assert history[-1]['tool_call_id'] == 'call_3'
+
+
+def test_one_repeat_uses_cached_result_and_can_finish(monkeypatch, history):
+    sent = responses(monkeypatch,
+        {'role':'assistant','tool_calls':[tool_call(name='check_order_status')]},
+        {'role':'assistant','tool_calls':[tool_call('call_2', name='check_order_status')]},
+        {'role':'assistant','content':'Статус проверен'})
+    executed = []
+    def execute(call):
+        executed.append(call)
+        return {'role':'tool','tool_call_id':call['id'],'content':'delivered'}
+    assert agent.agent_loop(history,'fake',tool_executor=execute) == 'Статус проверен'
+    assert len(executed) == 1
+    assert sent[-1][0][-1]['content'] == 'delivered'
+    assert sent[-1][0][-1]['tool_call_id'] == 'call_2'
+
+
+def test_draft_retry_after_knowledge_is_not_stale_cache(monkeypatch, history):
+    responses(monkeypatch,
+        {'role':'assistant','tool_calls':[tool_call()]},
+        {'role':'assistant','tool_calls':[tool_call('lookup', name='knowledge_base')]},
+        {'role':'assistant','tool_calls':[tool_call('retry')]},
+        {'role':'assistant','content':'Готово'})
+    checked = False
+    drafts = []
+    def execute(call):
+        nonlocal checked
+        if call['function']['name'] == 'knowledge_base':
+            checked = True
+            content = 'Правило найдено'
+        else:
+            drafts.append(checked)
+            content = 'Готовый черновик' if checked else 'Сначала knowledge_base'
+        return {'role':'tool','tool_call_id':call['id'],'content':content}
+    assert agent.agent_loop(history,'fake',tool_executor=execute) == 'Готово'
+    assert drafts == [False, True]
 
 
 def test_step_limit_keeps_history_protocol_complete(monkeypatch, history):

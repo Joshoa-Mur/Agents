@@ -127,7 +127,9 @@ def agent_loop(messages: list[dict], model: str, tool_names=None, max_steps: int
                           schema_tokens=schema_token_tax(remote))
     execute_tool = run_tool if tool_executor is None else tool_executor
     allowed = set(names)
-    seen = set()
+    cached_results = {}
+    context_version = 0
+    stalled_steps = 0
 
     for step in range(1, max_steps + 1):
         try:
@@ -167,27 +169,34 @@ def agent_loop(messages: list[dict], model: str, tool_names=None, max_steps: int
                     continue
             return msg.get("content") or "Модель не предоставила итоговый ответ."
 
-        repeated = False
+        executed = False
         for call in calls:
             name = call["function"]["name"]
             key = _call_key(call)
-            if key in seen:
-                repeated = True
-                result = {"role": "tool", "tool_call_id": call["id"],
-                          "content": "Повторный вызов пропущен: те же имя и аргументы."}
-            elif name not in allowed:
+            cache_key = (key, context_version)
+            if name not in allowed:
                 result = {"role": "tool", "tool_call_id": call["id"],
                           "content": f"Инструмент {name} недоступен в этом запуске."}
+            elif cache_key in cached_results:
+                # При неизменном контексте возвращаем результат, а не ошибку повтора.
+                previous_result, previous_function = cached_results[cache_key]
+                call['function'] = dict(previous_function)
+                result = {**previous_result, 'tool_call_id': call['id']}
             else:
                 result = execute_tool(call)
-            seen.add(key)
+                executed = True
+                # Другой вызов мог добавить расчёт, источник или решение о доступе.
+                # Старый отказ draft_reply после этого нужно проверить заново.
+                context_version += 1
+                cached_results[(key, context_version)] = (dict(result), dict(call['function']))
             messages.append(result)
             budget = CURRENT_BUDGET.get()
             if budget:
                 budget.record('tool', name=name,
                               result_bytes=len(result.get('content', '').encode('utf-8')))
 
-        if repeated:
-            return "Обработка остановлена: модель повторяет одинаковые вызовы инструментов."
+        stalled_steps = 0 if executed else stalled_steps + 1
+        if stalled_steps >= 2:
+            return 'Обработка остановлена: модель повторяет одинаковые вызовы инструментов без новых данных.'
 
     return "Достигнут лимит шагов. Итоговый ответ не подготовлен; нужна проверка сотрудником."

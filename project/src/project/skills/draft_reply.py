@@ -20,8 +20,8 @@ class SourceReference(BaseModel):
 class DraftReplyArgs(BaseModel):
     """Факты передаются агентом из результатов скиллов, а не придумываются."""
 
-    reply_type: Literal["order_status", "refund", "escalation", "clarification", "knowledge", "knowledge_refusal"] = Field(
-        description="Тип ответа: статус, возврат, эскалация, уточнение, ответ по правилам (knowledge) или отказ при отсутствии опоры (knowledge_refusal)."
+    reply_type: Literal["order_status", "refund", "escalation", "clarification", "knowledge", "knowledge_refusal", "access_denied"] = Field(
+        description="Тип ответа: статус, возврат, эскалация, уточнение, ответ по правилам (knowledge), отсутствие опоры (knowledge_refusal) или подтверждённый кодом запрет доступа (access_denied)."
     )
     sources: list[SourceReference] = Field(default_factory=list,
         description="Источники из knowledge_base; обязательны для knowledge. Для knowledge_refusal оставить пустыми.")
@@ -159,6 +159,11 @@ def draft_reply(args: DraftReplyArgs) -> str:
             return error("для ответа по правилам нужны пояснение и источники.",
                          "a policy answer requires an explanation and sources.")
         lines.append(args.explanation)
+    elif args.reply_type == 'access_denied':
+        lines.append(tr(
+            'Доступ к данным других клиентов запрещён. Я могу помочь только с вашими заказами.',
+            'Access to other customers\' data is not allowed. I can only help with your own orders.',
+        ))
     elif args.reply_type == "knowledge_refusal":
         # Не включаем свободное explanation: отказ не должен содержать выдуманный ответ.
         if args.sources:

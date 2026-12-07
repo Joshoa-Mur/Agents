@@ -120,3 +120,19 @@ def test_catalog_without_required_prices_is_not_free(monkeypatch):
     prices = budget.load_prices()
     assert 'unknown' not in prices
     assert prices['known-free']['prompt'] == 0
+
+
+def test_missing_order_binds_only_unique_verified_calculation():
+    checks = ResultChecks()
+    checks.after('calc_refund', {'order_id':'one'},
+                 'Итого по рассчитанным компонентам: 0.00 BRL.\nСтатус расчёта: not_calculated.')
+    args = {'reply_type':'refund','refund_amount':'0.00','refund_status':'not_calculated'}
+    assert checks.before('draft_reply', args) is None
+    assert args['order_id'] == 'one'
+    wrong = {**args, 'refund_amount':'100.00'}
+    assert 'не совпадает' in checks.before('draft_reply', wrong)
+    checks.after('calc_refund', {'order_id':'two'},
+                 'Итого по рассчитанным компонентам: 0.00 BRL.\nСтатус расчёта: not_calculated.')
+    ambiguous = {key:value for key,value in args.items() if key != 'order_id'}
+    assert 'несколько' in checks.before('draft_reply', ambiguous)
+    assert 'order_id' not in ambiguous

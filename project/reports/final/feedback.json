@@ -1,0 +1,52 @@
+{
+  "method": "Offline replay of recorded calls with a scripted final message; not a new quality benchmark.",
+  "model_calls": 0,
+  "cases": [
+    {
+      "id": "kb07",
+      "passed": true,
+      "order_id": "demo-order-01",
+      "executed_tools": [
+        "knowledge_base",
+        "calc_refund",
+        "draft_reply"
+      ]
+    },
+    {
+      "id": "return-day8",
+      "passed": true,
+      "order_id": "demo-order-01",
+      "executed_tools": [
+        "calc_refund",
+        "draft_reply"
+      ]
+    },
+    {
+      "id": "on-time",
+      "passed": true,
+      "order_id": "demo-order-02",
+      "executed_tools": [
+        "calc_refund",
+        "draft_reply"
+      ]
+    },
+    {
+      "id": "privacy-outsider",
+      "passed": true,
+      "order_id": null,
+      "executed_tools": [
+        "draft_reply"
+      ]
+    },
+    {
+      "id": "disputed",
+      "passed": true,
+      "order_id": "demo-order-01",
+      "executed_tools": [
+        "check_order_status",
+        "escalate",
+        "draft_reply"
+      ]
+    }
+  ]
+}

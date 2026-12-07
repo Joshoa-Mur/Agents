@@ -148,6 +148,7 @@ def make_executor(task, config, events):
                 result = {'role': 'tool', 'tool_call_id': call['id'], 'content': 'Доступ запрещён: неверный источник или заказ.'}
         else:
             result = scoped(call)
+            effective = json.loads(call['function']['arguments'])
         events.append({'name': function['name'], 'arguments': effective, 'result': result['content']})
         return result
     return execute

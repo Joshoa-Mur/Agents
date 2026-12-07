@@ -12,8 +12,7 @@ data
 output
 reports
 tmp
-MEMORY_INTEGRATION_PLAN.md
-TASK.md
 *.ipynb
-try_agent.py
-src/project/skills/refund.py
+
+.*
+!.env.example

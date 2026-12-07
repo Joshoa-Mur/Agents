@@ -24,6 +24,7 @@ db:
 	uv run python scripts/init_db.py
 check:
 	uv run python -m pytest -q
+	uv run python scripts/check_feedback.py
 	uv run python scripts/evaluate_final.py --tasks data/eval/golden_set.jsonl
 	uv run python scripts/audit_release.py
 	git diff --check
